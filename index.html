@@ -118,39 +118,7 @@ function enableAudio(){if(!audioCtx){const AC=window.AudioContext||window.webkit
 $("soundEnable").onclick=enableAudio;
 function tone(freq,endFreq,duration,type,gain,delay=0){if(!audioReady||!audioCtx)return;const t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,endFreq),t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+duration+.03);}
 function noise(duration,gain,cutoff){if(!audioReady||!audioCtx)return;const n=Math.floor(audioCtx.sampleRate*duration),b=audioCtx.createBuffer(1,n,audioCtx.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();s.buffer=b;f.type="lowpass";f.frequency.value=cutoff;g.gain.setValueAtTime(gain,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+duration);s.connect(f);f.connect(g);g.connect(audioCtx.destination);s.start();}
-function launchSound(){
-  if(!audioReady || !audioCtx) return;
-  
-    const t = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    const vibrato = audioCtx.createOscillator();
-    const vibratoGain = audioCtx.createGain();
-  
-    // Hohes Raketen-Pfeifen
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(650, t);
-    osc.frequency.exponentialRampToValueAtTime(1800, t + 0.9);
-  
-    // Leichtes Vibrato
-    vibrato.frequency.value = 18;
-    vibratoGain.gain.value = 45;
-    vibrato.connect(vibratoGain);
-    vibratoGain.connect(osc.frequency);
-  
-    // Lautstärke
-    gain.gain.setValueAtTime(0.001, t);
-    gain.gain.linearRampToValueAtTime(0.16, t + 0.15);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.95);
-  
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-  
-    vibrato.start(t);
-    osc.start(t);
-    osc.stop(t + 1);
-    vibrato.stop(t + 1);
-}
+function launchSound(){}
 function boomSound(){tone(105,34,.65,"sine",.24);noise(.8,.22,950);tone(620,180,.18,"triangle",.055,.035);}
 function launchRocket(e){const x=(.12+Math.random()*.76)*W,targetY=(.12+Math.random()*.42)*H;rockets.push({x,y:H+8*dpr(),vx:(Math.random()-.5)*.9*dpr(),vy:-(7.2+Math.random()*2.8)*dpr(),targetY,color:e.color||"#fff",name:e.name||"Gast",trail:[],age:0});launchSound();}
 function explode(r){for(let i=0;i<105;i++){const a=Math.random()*Math.PI*2,sp=(.8+Math.random()*5.1)*dpr();particles.push({x:r.x,y:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:65+Math.random()*50,max:115,color:r.color,size:(.8+Math.random()*2.2)*dpr(),twinkle:Math.random()>.7});}
