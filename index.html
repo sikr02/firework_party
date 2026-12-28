@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Firework Party</title>
+<meta name="theme-color" content="#08091b">
+<style>
+:root{color-scheme:dark;--bg:#08091b;--panel:#14162d;--pink:#ff4fa3;--cyan:#54e6ff;--muted:#aab0d0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#1b2050 0,#08091b 55%);color:#fff;font:16px system-ui,sans-serif;min-height:100vh}
+button,input{font:inherit}button{border:0;border-radius:14px;padding:13px 18px;background:linear-gradient(120deg,#ff4fa3,#8c5cff);color:white;font-weight:750;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.wrap{max-width:980px;margin:auto;padding:22px}.brand{font-size:clamp(28px,6vw,48px);font-weight:950;letter-spacing:.08em;text-align:center;margin:14px 0 4px}.sub{text-align:center;color:var(--muted);margin:0 0 24px}
+.panel{background:#14162ddd;border:1px solid #ffffff20;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 12px 40px #0005}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.hidden{display:none!important}input{background:#090b1e;border:1px solid #45496c;color:#fff;padding:13px;border-radius:12px;min-width:0;width:100%}
+h2{margin:0 0 12px;font-size:20px}.muted{color:var(--muted)}.big{font-size:22px}.code{font-size:32px;letter-spacing:.2em;font-weight:900;color:var(--cyan)}.launch{width:100%;min-height:160px;font-size:30px;border-radius:24px;box-shadow:0 0 45px #ff4fa344;margin:12px 0}.launch:active{transform:scale(.985)}
+.colors{display:flex;gap:10px;margin:12px 0}.swatch{width:38px;height:38px;border-radius:50%;border:3px solid transparent;padding:0}.swatch.selected{border-color:white;outline:2px solid #ffffff66}
+#stage{position:fixed;inset:0;background:#050615;z-index:5;display:none}#stage.show{display:block}#fx{width:100%;height:100%;display:block}#hud{position:absolute;inset:18px 22px auto;display:flex;justify-content:space-between;align-items:center;pointer-events:none;text-shadow:0 2px 8px #000}#stageClose{pointer-events:auto;background:#ffffff20;border:1px solid #ffffff55}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222747;padding:12px 18px;border-radius:12px;display:none;z-index:10;max-width:90%;text-align:center}
+#qr{background:white;padding:10px;border-radius:12px;width:150px;height:150px;object-fit:contain}
+@media(min-width:700px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">🎆 FIREWORK PARTY</div><p class="sub">Ein Himmel. Viele Zündknöpfe. Ein gemeinsames Feuerwerk.</p>
+  <div id="setup" class="panel">
+    <h2>Party starten</h2>
+    <p class="muted">Erstelle einen Raum für alle Gäste oder tritt mit einem Raumcode bei.</p>
+    <div class="row"><button id="create">Neue Party erstellen</button><input id="joinCode" placeholder="Raumcode"><button id="join">Beitreten</button></div>
+    <p class="muted" style="font-size:13px;margin-bottom:0">Für den Echtzeitbetrieb muss zuerst einmalig Firebase eingerichtet werden (Anleitung in README).</p>
+  </div>
+  <div id="room" class="hidden">
+    <div class="panel cols">
+      <div><h2>Deine Party</h2><div class="code" id="roomCode">------</div><p class="muted">Teile den Code oder den Einladungslink.</p><div class="row"><button id="copyLink">Einladungslink kopieren</button><button id="showStage">Beamer-Ansicht öffnen</button></div></div>
+      <div><h2>Gäste</h2><div class="big" id="guestCount">1 online</div><p class="muted" id="guestNames">Du bist dabei.</p><p class="muted">Tipp: Öffne die Beamer-Ansicht im Vollbildmodus (F11).</p></div>
+    </div>
+    <div class="panel" id="phonePanel">
+      <h2>Deine Rakete</h2><label for="guestName" class="muted">Dein Name</label><input id="guestName" maxlength="18" placeholder="z. B. Alex">
+      <div class="colors" id="colors">
+        <button class="swatch selected" data-color="#ff4f91" style="background:#ff4f91"></button><button class="swatch" data-color="#54e6ff" style="background:#54e6ff"></button><button class="swatch" data-color="#ffe66d" style="background:#ffe66d"></button><button class="swatch" data-color="#a78bfa" style="background:#a78bfa"></button><button class="swatch" data-color="#7dff9b" style="background:#7dff9b"></button><button class="swatch" data-color="#ffffff" style="background:#fff"></button>
+      </div>
+      <button class="launch" id="launch">🚀 RAKETE ZÜNDEN</button>
+      <p class="muted" style="text-align:center">Dein Start erscheint live auf der gemeinsamen Leinwand.</p>
+    </div>
+  </div>
+</div>
+<div id="stage"><canvas id="fx"></canvas><div id="hud"><div><b>🎆 FIREWORK PARTY</b><div class="muted" id="stageCode"></div></div><button id="stageClose">Ansicht schließen</button></div></div>
+<div id="toast"></div>
+<script src="./firebase-config.js"></script>\n<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, get, set, push, onValue, onChildAdded, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+// Firebase-Konfiguration aus der README hier einsetzen:
+const firebaseConfig = window.FIREBASE_CONFIG || {
+  apiKey: "DEIN_API_KEY",
+  authDomain: "DEIN_PROJEKT.firebaseapp.com",
+  databaseURL: "https://DEIN_PROJEKT-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "DEIN_PROJEKT",
+  appId: "DEINE_APP_ID"
+};
+const configured = firebaseConfig.apiKey !== "DEIN_API_KEY";
+const $ = id => document.getElementById(id);
+let db, uid, roomId, isHost=false, color="#ff4f91", unsubscribeEvents, unsubscribeGuests;
+const toast = msg => { $("toast").textContent=msg; $("toast").style.display="block"; setTimeout(()=>$("toast").style.display="none",3000); };
+function makeCode(){return Math.random().toString(36).slice(2,8).toUpperCase();}
+async function init(){
+ if(!configured){toast("Bitte zuerst Firebase-Konfiguration in index.html eintragen – siehe README.");return false;}
+ try{const app=initializeApp(firebaseConfig);db=getDatabase(app);const auth=getAuth(app);const cred=await signInAnonymously(auth);uid=cred.user.uid;return true;}
+ catch(e){toast("Verbindung fehlgeschlagen: "+e.message);return false;}
+}
+async function enterRoom(code,host){
+ if(!db && !(await init()))return;
+ roomId=code;isHost=host;
+ const roomRef=ref(db,"rooms/"+roomId);
+ if(host) await set(roomRef,{createdAt:serverTimestamp(),host:uid,code:roomId});
+ else { /* Raumexistenz wird über den Listener geprüft. */ }
+ const snapRef=ref(db,"rooms/"+roomId+"/guests/"+uid);
+ await set(snapRef,{name:host?"Host":"Gast",joinedAt:serverTimestamp()});
+ onDisconnect(snapRef).remove();
+ $("setup").classList.add("hidden");$("room").classList.remove("hidden");$("roomCode").textContent=roomId;$("stageCode").textContent="Raum "+roomId;
+ unsubscribeGuests=onValue(ref(db,"rooms/"+roomId+"/guests"),s=>{
+  const guests=s.val()||{};const names=Object.values(guests).map(g=>g.name||"Gast");
+  $("guestCount").textContent=names.length+" online";$("guestNames").textContent=names.join(" · ");
+ });
+ unsubscribeEvents=onChildAdded(ref(db,"rooms/"+roomId+"/events"),s=>{const e=s.val();if(e)launchRocket(e);});
+ $("guestName").value=host?"Host":"";
+}
+$("create").onclick=()=>enterRoom(makeCode(),true);
+$("join").onclick=async()=>{const c=$("joinCode").value.trim().toUpperCase();if(c.length<4){toast("Bitte einen gültigen Raumcode eingeben.");return;}await enterRoom(c,false);};
+$("guestName").onchange=()=>{if(db&&roomId)set(ref(db,"rooms/"+roomId+"/guests/"+uid+"/name"),$("guestName").value.trim().slice(0,18)||"Gast");};
+$("colors").onclick=e=>{const b=e.target.closest("button[data-color]");if(!b)return;color=b.dataset.color;document.querySelectorAll(".swatch").forEach(x=>x.classList.toggle("selected",x===b));};
+$("launch").onclick=async()=>{if(!db||!roomId)return;const name=$("guestName").value.trim().slice(0,18)||"Gast";await set(ref(db,"rooms/"+roomId+"/guests/"+uid+"/name"),name);await push(ref(db,"rooms/"+roomId+"/events"),{name,color,createdAt:serverTimestamp(),seed:Math.random()});};
+$("copyLink").onclick=async()=>{const url=new URL(location.href);url.searchParams.set("room",roomId);await navigator.clipboard.writeText(url.href);toast("Einladungslink kopiert!");};
+$("showStage").onclick=()=>{$("stage").classList.add("show");resize();};
+$("stageClose").onclick=()=>$("stage").classList.remove("show");
+const params=new URLSearchParams(location.search);
+if(params.has("room")){
+  const inviteCode=params.get("room").toUpperCase();
+  $("joinCode").value=inviteCode;
+  // Invite links automatically attempt to join the shared room.
+  setTimeout(()=>{ if(!$("room").classList.contains("hidden")) return; $("join").click(); }, 250);
+}
+
+// Canvas fireworks renderer
+const canvas=$("fx"),ctx=canvas.getContext("2d");let W=0,H=0,particles=[];
+function resize(){W=canvas.width=innerWidth*devicePixelRatio;H=canvas.height=innerHeight*devicePixelRatio;canvas.style.width=innerWidth+"px";canvas.style.height=innerHeight+"px";}
+addEventListener("resize",resize);resize();
+function launchRocket(e){
+ const x=(.15+Math.random()*.7)*W,y=(.16+Math.random()*.42)*H, count=100;
+ for(let i=0;i<count;i++){const a=Math.PI*2*i/count+(Math.random()-.5)*.12, speed=(1.2+Math.random()*4.2)*devicePixelRatio;particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:55+Math.random()*35,max:90,color:e.color||"#fff",name:e.name||""});}
+}
+function frame(){requestAnimationFrame(frame);ctx.fillStyle="rgba(5,6,21,.22)";ctx.fillRect(0,0,W,H);
+ for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.035*devicePixelRatio;p.vx*=.99;p.vy*=.99;p.life--;
+ ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,2.1*devicePixelRatio,0,Math.PI*2);ctx.fill();if(p.life<=0)particles.splice(i,1);}
+ ctx.globalAlpha=1;
+}frame();
+</script>
+</body></html>
