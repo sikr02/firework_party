@@ -44,7 +44,8 @@ h2{margin:0 0 12px;font-size:20px}.muted{color:var(--muted)}.big{font-size:22px}
 </div>
 <div id="stage"><canvas id="fx"></canvas><div id="hud"><div><b>🎆 FIREWORK PARTY</b><div class="muted" id="stageCode"></div></div><div style="display:flex;gap:8px"><button id="soundEnable">🔊 Ton aktivieren</button><button id="stageClose">Ansicht schließen</button></div></div></div>
 <div id="toast"></div>
-<script src="./firebase-config.js"></script>\n<script type="module">
+<script src="./firebase-config.js"></script>
+<script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, set, push, onValue, onChildAdded, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
