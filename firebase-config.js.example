@@ -1,9 +1,0 @@
-// 1. Datei in firebase-config.js umbenennen
-// 2. Werte aus Firebase Console > Projekteinstellungen > Deine Apps > Web-App eintragen
-window.FIREBASE_CONFIG = {
-  apiKey: "DEIN_API_KEY",
-  authDomain: "DEIN_PROJEKT.firebaseapp.com",
-  databaseURL: "https://DEIN_PROJEKT-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "DEIN_PROJEKT",
-  appId: "DEINE_APP_ID"
-};
