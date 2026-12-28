@@ -122,7 +122,7 @@ function launchSound(){}
 function boomSound(){tone(105,34,.65,"sine",.24);noise(.8,.22,950);tone(620,180,.18,"triangle",.055,.035);}
 function launchRocket(e){const x=(.12+Math.random()*.76)*W,targetY=(.12+Math.random()*.42)*H;rockets.push({x,y:H+8*dpr(),vx:(Math.random()-.5)*.9*dpr(),vy:-(7.2+Math.random()*2.8)*dpr(),targetY,color:e.color||"#fff",name:e.name||"Gast",trail:[],age:0});launchSound();}
 function explode(r){for(let i=0;i<105;i++){const a=Math.random()*Math.PI*2,sp=(.8+Math.random()*5.1)*dpr();particles.push({x:r.x,y:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:65+Math.random()*50,max:115,color:r.color,size:(.8+Math.random()*2.2)*dpr(),twinkle:Math.random()>.7});}
-for(let i=0;i<18;i++)smoke.push({x:r.x+(Math.random()-.5)*25,y:r.y+(Math.random()-.5)*25,vx:(Math.random()-.5)*.55,vy:-.25-Math.random()*.65,life:100+Math.random()*60,max:160,size:(5+Math.random()*11)*dpr()});
+// for(let i=0;i<18;i++)smoke.push({x:r.x+(Math.random()-.5)*25,y:r.y+(Math.random()-.5)*25,vx:(Math.random()-.5)*.55,vy:-.25-Math.random()*.65,life:100+Math.random()*60,max:160,size:(5+Math.random()*11)*dpr()});
 boomSound();if(r.name)labels.push({x:r.x,y:r.y-18*dpr(),color:r.color,text:r.name,life:115,max:115});}
 function setSnow(on){snowEnabled=on;if($("snowToggle"))$("snowToggle").textContent=on?"❄️ Schnee ausschalten":"❄️ Schnee einschalten";}
 $("snowToggle").onclick=async()=>{if(!isHost||!db||!roomId)return;await set(ref(db,"rooms/"+roomId+"/effects/snow"),!snowEnabled);};
