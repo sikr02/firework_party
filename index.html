@@ -1,139 +1,601 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Firework Party</title>
-<meta name="theme-color" content="#08091b">
-<style>
-:root{color-scheme:dark;--bg:#08091b;--panel:#14162d;--pink:#ff4fa3;--cyan:#54e6ff;--muted:#aab0d0}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#1b2050 0,#08091b 55%);color:#fff;font:16px system-ui,sans-serif;min-height:100vh}
-button,input{font:inherit}button{border:0;border-radius:14px;padding:13px 18px;background:linear-gradient(120deg,#ff4fa3,#8c5cff);color:white;font-weight:750;cursor:pointer}
-button:disabled{opacity:.45;cursor:not-allowed}.wrap{max-width:980px;margin:auto;padding:22px}.brand{font-size:clamp(28px,6vw,48px);font-weight:950;letter-spacing:.08em;text-align:center;margin:14px 0 4px}.sub{text-align:center;color:var(--muted);margin:0 0 24px}
-.panel{background:#14162ddd;border:1px solid #ffffff20;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 12px 40px #0005}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.hidden{display:none!important}input{background:#090b1e;border:1px solid #45496c;color:#fff;padding:13px;border-radius:12px;min-width:0;width:100%}
-h2{margin:0 0 12px;font-size:20px}.muted{color:var(--muted)}.big{font-size:22px}.code{font-size:32px;letter-spacing:.2em;font-weight:900;color:var(--cyan)}.launch{width:100%;min-height:160px;font-size:30px;border-radius:24px;box-shadow:0 0 45px #ff4fa344;margin:12px 0}.launch:active{transform:scale(.985)}
-.colors{display:flex;gap:10px;margin:12px 0}.swatch{width:38px;height:38px;border-radius:50%;border:3px solid transparent;padding:0}.swatch.selected{border-color:white;outline:2px solid #ffffff66}
-#stage{position:fixed;inset:0;background:#050615;z-index:5;display:none}#stage.show{display:block}#fx{width:100%;height:100%;display:block}#hud{position:absolute;inset:18px 22px auto;display:flex;justify-content:space-between;align-items:center;pointer-events:none;text-shadow:0 2px 8px #000}#stageClose,#soundEnable{pointer-events:auto;background:#ffffff20;border:1px solid #ffffff55}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222747;padding:12px 18px;border-radius:12px;display:none;z-index:10;max-width:90%;text-align:center}
-#qr{background:white;padding:10px;border-radius:12px;width:150px;height:150px;object-fit:contain}
-@media(min-width:700px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
-</style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>Firework Party</title>
+    <meta name="theme-color" content="#08091b">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #08091b;
+            --panel: #14162d;
+            --pink: #ff4fa3;
+            --cyan: #54e6ff;
+            --muted: #aab0d0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: radial-gradient(ellipse at 50% 0%, #1b2050 0, #08091b 55%);
+            color: #fff;
+            font: 16px system-ui, sans-serif;
+            min-height: 100vh;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            border: 0;
+            border-radius: 14px;
+            padding: 13px 18px;
+            background: linear-gradient(120deg, #ff4fa3, #8c5cff);
+            color: white;
+            font-weight: 750;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .wrap {
+            max-width: 980px;
+            margin: auto;
+            padding: 22px;
+        }
+
+        .brand {
+            font-size: clamp(28px, 6vw, 48px);
+            font-weight: 950;
+            letter-spacing: 0.08em;
+            text-align: center;
+            margin: 14px 0 4px;
+        }
+
+        .sub {
+            text-align: center;
+            color: var(--muted);
+            margin: 0 0 24px;
+        }
+
+        .panel {
+            background: #14162ddd;
+            border: 1px solid #ffffff20;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 14px 0;
+            box-shadow: 0 12px 40px #0005;
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .row > * {
+            flex: 1;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        input {
+            background: #090b1e;
+            border: 1px solid #45496c;
+            color: #fff;
+            padding: 13px;
+            border-radius: 12px;
+            min-width: 0;
+            width: 100%;
+        }
+
+        h2 {
+            margin: 0 0 12px;
+            font-size: 20px;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .big {
+            font-size: 22px;
+        }
+
+        .code {
+            font-size: 32px;
+            letter-spacing: 0.2em;
+            font-weight: 900;
+            color: var(--cyan);
+        }
+
+        .launch {
+            width: 100%;
+            min-height: 160px;
+            font-size: 30px;
+            border-radius: 24px;
+            box-shadow: 0 0 45px #ff4fa344;
+            margin: 12px 0;
+        }
+
+        .launch:active {
+            transform: scale(0.985);
+        }
+
+        .colors {
+            display: flex;
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        .swatch {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            padding: 0;
+        }
+
+        .swatch.selected {
+            border-color: white;
+            outline: 2px solid #ffffff66;
+        }
+
+        #stage {
+            position: fixed;
+            inset: 0;
+            background: #050615;
+            z-index: 5;
+            display: none;
+        }
+
+        #stage.show {
+            display: block;
+        }
+
+        #fx {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        #hud {
+            position: absolute;
+            inset: 18px 22px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            text-shadow: 0 2px 8px #000;
+        }
+
+        #stageClose,
+        #soundEnable {
+            pointer-events: auto;
+            background: #ffffff20;
+            border: 1px solid #ffffff55;
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #222747;
+            padding: 12px 18px;
+            border-radius: 12px;
+            display: none;
+            z-index: 10;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        #qr {
+            background: white;
+            padding: 10px;
+            border-radius: 12px;
+            width: 150px;
+            height: 150px;
+            object-fit: contain;
+        }
+
+        @media (min-width: 700px) {
+            .cols {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 14px;
+            }
+        }
+    </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="brand">🎆 FIREWORK PARTY</div><p class="sub">Ein Himmel. Viele Zündknöpfe. Ein gemeinsames Feuerwerk.</p>
-  <div id="setup" class="panel">
-    <h2>Party starten</h2>
-    <p class="muted">Erstelle einen Raum für alle Gäste oder tritt mit einem Raumcode bei.</p>
-    <div class="row"><button id="create">Neue Party erstellen</button><input id="joinCode" placeholder="Raumcode"><button id="join">Beitreten</button></div>
-    <p class="muted" style="font-size:13px;margin-bottom:0">Für den Echtzeitbetrieb muss zuerst einmalig Firebase eingerichtet werden (Anleitung in README).</p>
-  </div>
-  <div id="room" class="hidden">
-    <div class="panel cols">
-      <div><h2>Deine Party</h2><div class="code" id="roomCode">------</div><p class="muted">Teile den Code oder den Einladungslink.</p><div class="row"><button id="copyLink">Einladungslink kopieren</button><button id="showStage">Beamer-Ansicht öffnen</button></div><div class="row" style="margin-top:10px"><button id="snowToggle" class="hidden">❄️ Schnee einschalten</button><span class="muted" id="hostHint" style="font-size:13px"></span></div></div>
-      <div><h2>Gäste</h2><div class="big" id="guestCount">1 online</div><p class="muted" id="guestNames">Du bist dabei.</p><p class="muted">Tipp: Öffne die Beamer-Ansicht im Vollbildmodus (F11).</p></div>
+    <div class="brand">🎆 FIREWORK PARTY</div>
+    <p class="sub">Lass mal ein Feuerwerk fetzen.</p>
+    <div id="setup" class="panel">
+        <h2>Party starten</h2>
+        <p class="muted">Erstelle einen Raum oder tritt mit einem Raumcode bei.</p>
+        <div class="row">
+            <button id="create">Neue Party erstellen</button>
+            <input id="joinCode" placeholder="Raumcode">
+            <button id="join">Beitreten</button>
+        </div>
     </div>
-    <div class="panel" id="phonePanel">
-      <h2>Deine Rakete</h2><label for="guestName" class="muted">Dein Name</label><input id="guestName" maxlength="18" placeholder="z. B. Alex">
-      <div class="colors" id="colors">
-        <button class="swatch selected" data-color="#ff4f91" style="background:#ff4f91"></button><button class="swatch" data-color="#54e6ff" style="background:#54e6ff"></button><button class="swatch" data-color="#ffe66d" style="background:#ffe66d"></button><button class="swatch" data-color="#a78bfa" style="background:#a78bfa"></button><button class="swatch" data-color="#7dff9b" style="background:#7dff9b"></button><button class="swatch" data-color="#ffffff" style="background:#fff"></button>
-      </div>
-      <button class="launch" id="launch">🚀 RAKETE ZÜNDEN</button>
-      <p class="muted" style="text-align:center">Dein Start erscheint live auf der gemeinsamen Leinwand.</p>
+    <div id="room" class="hidden">
+        <div class="panel cols">
+            <div><h2>Deine Party</h2>
+                <div class="code" id="roomCode">------</div>
+                <p class="muted">Teile den Code oder den Einladungslink.</p>
+                <div class="row">
+                    <button id="copyLink">Einladungslink kopieren</button>
+                    <button id="showStage">Beamer-Ansicht öffnen</button>
+                </div>
+                <div class="row" style="margin-top:10px">
+                    <button id="snowToggle" class="hidden">❄️ Schnee einschalten</button>
+                    <button id="duckToggle">
+                        🦆 : AUS
+                    </button>
+                    <span class="muted" id="hostHint" style="font-size:13px"></span></div>
+            </div>
+            <div><h2>Gäste</h2>
+                <div class="big" id="guestCount">1 online</div>
+                <p class="muted" id="guestNames">Du bist dabei.</p>
+                <p class="muted">Tipp: Öffne die Beamer-Ansicht im Vollbildmodus (F11).</p></div>
+        </div>
+        <div class="panel" id="phonePanel">
+            <h2>Deine Rakete</h2><label for="guestName" class="muted">Dein Name</label><input id="guestName"
+                                                                                              maxlength="18"
+                                                                                              placeholder="z. B. Alex">
+            <div class="colors" id="colors">
+                <button class="swatch selected" data-color="#ff4f91" style="background:#ff4f91"></button>
+                <button class="swatch" data-color="#54e6ff" style="background:#54e6ff"></button>
+                <button class="swatch" data-color="#ffe66d" style="background:#ffe66d"></button>
+                <button class="swatch" data-color="#a78bfa" style="background:#a78bfa"></button>
+                <button class="swatch" data-color="#7dff9b" style="background:#7dff9b"></button>
+                <button class="swatch" data-color="#ffffff" style="background:#fff"></button>
+            </div>
+            <button class="launch" id="launch">🚀 RAKETE ZÜNDEN</button>
+            <p class="muted" style="text-align:center">Deine Rakete erscheint live auf der gemeinsamen Leinwand.</p>
+        </div>
     </div>
-  </div>
 </div>
-<div id="stage"><canvas id="fx"></canvas><div id="hud"><div><b>🎆 FIREWORK PARTY</b><div class="muted" id="stageCode"></div></div><div style="display:flex;gap:8px"><button id="soundEnable">🔊 Ton aktivieren</button><button id="stageClose">Ansicht schließen</button></div></div></div>
+<div id="stage">
+    <canvas id="fx"></canvas>
+    <div id="hud">
+        <div><b>🎆 FIREWORK PARTY</b>
+            <div class="muted" id="stageCode"></div>
+        </div>
+        <div style="display:flex;gap:8px">
+            <button id="soundEnable">🔊 Ton aktivieren</button>
+            <button id="stageClose">Ansicht schließen</button>
+        </div>
+    </div>
+</div>
 <div id="toast"></div>
 <script src="./firebase-config.js"></script>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getDatabase, ref, get, set, push, onValue, onChildAdded, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, get, set, push, onValue, onChildAdded, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    // Firebase-Konfiguration aus der README hier einsetzen:
+    const firebaseConfig = window.FIREBASE_CONFIG || {
+        apiKey: "DEIN_API_KEY",
+        authDomain: "DEIN_PROJEKT.firebaseapp.com",
+        databaseURL: "https://DEIN_PROJEKT-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "DEIN_PROJEKT",
+        appId: "DEINE_APP_ID"
+    };
+    const configured = firebaseConfig.apiKey !== "DEIN_API_KEY";
+    const $ = id => document.getElementById(id);
+    let db, uid, roomId, isHost = false, color = "#ff4f91", unsubscribeEvents, unsubscribeGuests;
+    const toast = msg => {
+        $("toast").textContent = msg;
+        $("toast").style.display = "block";
+        setTimeout(() => $("toast").style.display = "none", 3000);
+    };
+    function makeCode() {
+        return Math.random().toString(36).slice(2, 8).toUpperCase();
+    }
+    async function init() {
+        if (!configured) {
+            toast("Bitte zuerst Firebase-Konfiguration in index.html eintragen – siehe README.");
+            return false;
+        }
+        try {
+            const app = initializeApp(firebaseConfig);
+            db = getDatabase(app);
+            const auth = getAuth(app);
+            const cred = await signInAnonymously(auth);
+            uid = cred.user.uid;
+            return true;
+        }
+        catch (e) {
+            toast("Verbindung fehlgeschlagen: " + e.message);
+            return false;
+        }
+    }
+    async function enterRoom(code, host) {
+        if (!db && !(await init()))
+            return;
+        roomId = code;
+        isHost = host;
+        const roomRef = ref(db, "rooms/" + roomId);
+        if (host)
+            await set(roomRef, { createdAt: serverTimestamp(), host: uid, code: roomId });
+        else { /* Raumexistenz wird über den Listener geprüft. */ }
+        const snapRef = ref(db, "rooms/" + roomId + "/guests/" + uid);
+        await set(snapRef, { name: host ? "Host" : "Gast", joinedAt: serverTimestamp() });
+        onDisconnect(snapRef).remove();
+        $("setup").classList.add("hidden");
+        $("room").classList.remove("hidden");
+        $("roomCode").textContent = roomId;
+        $("stageCode").textContent = "Raum " + roomId;
+        unsubscribeGuests = onValue(ref(db, "rooms/" + roomId + "/guests"), s => {
+            const guests = s.val() || {};
+            const names = Object.values(guests).map(g => g.name || "Gast");
+            $("guestCount").textContent = names.length + " online";
+            $("guestNames").textContent = names.join(" · ");
+        });
+        unsubscribeEvents = onChildAdded(ref(db, "rooms/" + roomId + "/events"), s => { const e = s.val(); if (e)
+            launchRocket(e); });
+        onValue(ref(db, "rooms/" + roomId + "/effects/snow"), s => setSnow(!!s.val()));
+        $("guestName").value = host ? "Host" : "";
+        $("snowToggle").classList.toggle("hidden", !host);
+        $("hostHint").textContent = host ? "Host-Steuerung: Schneefall auf dem Beamer." : "";
+        $("snowToggle").textContent = "❄️ Schnee einschalten";
+    }
+    $("create").onclick = () => enterRoom(makeCode(), true);
+    $("join").onclick = async () => { const c = $("joinCode").value.trim().toUpperCase(); if (c.length < 4) {
+        toast("Bitte einen gültigen Raumcode eingeben.");
+        return;
+    } await enterRoom(c, false); };
+    $("guestName").onchange = () => { if (db && roomId)
+        set(ref(db, "rooms/" + roomId + "/guests/" + uid + "/name"), $("guestName").value.trim().slice(0, 18) || "Gast"); };
+    $("colors").onclick = e => { const b = e.target.closest("button[data-color]"); if (!b)
+        return; color = b.dataset.color; document.querySelectorAll(".swatch").forEach(x => x.classList.toggle("selected", x === b)); };
+    $("launch").onclick = async () => { if (!db || !roomId)
+        return; const name = $("guestName").value.trim().slice(0, 18) || "Gast"; await set(ref(db, "rooms/" + roomId + "/guests/" + uid + "/name"), name); await push(ref(db, "rooms/" + roomId + "/events"), { name, color, createdAt: serverTimestamp(), seed: Math.random() }); };
+    $("copyLink").onclick = async () => { const url = new URL(location.href); url.searchParams.set("room", roomId); await navigator.clipboard.writeText(url.href); toast("Einladungslink kopiert!"); };
+    $("showStage").onclick = () => { $("stage").classList.add("show"); resize(); };
+    $("stageClose").onclick = () => $("stage").classList.remove("show");
+    const params = new URLSearchParams(location.search);
+    if (params.has("room")) {
+        const inviteCode = params.get("room").toUpperCase();
+        $("joinCode").value = inviteCode;
+        // Invite links automatically attempt to join the shared room.
+        setTimeout(() => { if (!$("room").classList.contains("hidden"))
+            return; $("join").click(); }, 250);
+    }
+    // Canvas fireworks: starfield, rising rockets, fading smoke and synchronized snow.
+    const canvas = $("fx"), ctx = canvas.getContext("2d");
+    let W = 0, H = 0, stars = [], rockets = [], particles = [], smoke = [], snowflakes = [], labels = [];
+    let snowEnabled = false, audioCtx = null, audioReady = false;
+    const dpr = () => Math.min(devicePixelRatio || 1, 2);
+    function newSnowflake(initial = false) {
+        return {
+            x: Math.random() * W,
+            y: initial ? Math.random() * H : -10 * dpr(),
+            r: (1 + Math.random() * 2.5) * dpr(),
+            vy: (.45 + Math.random() * 1.6) * dpr(),
+            vx: (Math.random() - .5) * .45,
+            phase: Math.random() * 6.28,
+            alpha: .35 + Math.random() * .6
+        };
+    }
+    function resize() {
+        W = canvas.width = Math.floor(innerWidth * dpr());
+        H = canvas.height = Math.floor(innerHeight * dpr());
+        canvas.style.width = innerWidth + "px";
+        canvas.style.height = innerHeight + "px";
+        stars = Array.from({ length: Math.max(100, Math.floor(innerWidth / 5)) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: (.35 + Math.random() * 1.25) * dpr(), alpha: .25 + Math.random() * .7, phase: Math.random() * 6.28, speed: .008 + Math.random() * .025 }));
+        snowflakes = Array.from({ length: 150 }, () => newSnowflake(true));
+    }
+    addEventListener("resize", resize);
+    resize();
+    function enableAudio() { if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC)
+            audioCtx = new AC();
+    } if (audioCtx && audioCtx.state === "suspended")
+        audioCtx.resume(); audioReady = !!audioCtx; $("soundEnable").textContent = audioReady ? "🔊 Ton aktiviert" : "Ton nicht verfügbar"; toast(audioReady ? "Sound ist aktiviert." : "Audio wird nicht unterstützt."); }
+    $("soundEnable").onclick = enableAudio;
 
-// Firebase-Konfiguration aus der README hier einsetzen:
-const firebaseConfig = window.FIREBASE_CONFIG || {
-  apiKey: "DEIN_API_KEY",
-  authDomain: "DEIN_PROJEKT.firebaseapp.com",
-  databaseURL: "https://DEIN_PROJEKT-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "DEIN_PROJEKT",
-  appId: "DEINE_APP_ID"
-};
-const configured = firebaseConfig.apiKey !== "DEIN_API_KEY";
-const $ = id => document.getElementById(id);
-let db, uid, roomId, isHost=false, color="#ff4f91", unsubscribeEvents, unsubscribeGuests;
-const toast = msg => { $("toast").textContent=msg; $("toast").style.display="block"; setTimeout(()=>$("toast").style.display="none",3000); };
-function makeCode(){return Math.random().toString(36).slice(2,8).toUpperCase();}
-async function init(){
- if(!configured){toast("Bitte zuerst Firebase-Konfiguration in index.html eintragen – siehe README.");return false;}
- try{const app=initializeApp(firebaseConfig);db=getDatabase(app);const auth=getAuth(app);const cred=await signInAnonymously(auth);uid=cred.user.uid;return true;}
- catch(e){toast("Verbindung fehlgeschlagen: "+e.message);return false;}
-}
-async function enterRoom(code,host){
- if(!db && !(await init()))return;
- roomId=code;isHost=host;
- const roomRef=ref(db,"rooms/"+roomId);
- if(host) await set(roomRef,{createdAt:serverTimestamp(),host:uid,code:roomId});
- else { /* Raumexistenz wird über den Listener geprüft. */ }
- const snapRef=ref(db,"rooms/"+roomId+"/guests/"+uid);
- await set(snapRef,{name:host?"Host":"Gast",joinedAt:serverTimestamp()});
- onDisconnect(snapRef).remove();
- $("setup").classList.add("hidden");$("room").classList.remove("hidden");$("roomCode").textContent=roomId;$("stageCode").textContent="Raum "+roomId;
- unsubscribeGuests=onValue(ref(db,"rooms/"+roomId+"/guests"),s=>{
-  const guests=s.val()||{};const names=Object.values(guests).map(g=>g.name||"Gast");
-  $("guestCount").textContent=names.length+" online";$("guestNames").textContent=names.join(" · ");
- });
- unsubscribeEvents=onChildAdded(ref(db,"rooms/"+roomId+"/events"),s=>{const e=s.val();if(e)launchRocket(e);});
- onValue(ref(db,"rooms/"+roomId+"/effects/snow"),s=>setSnow(!!s.val()));
- $("guestName").value=host?"Host":"";
- $("snowToggle").classList.toggle("hidden",!host);
- $("hostHint").textContent=host?"Host-Steuerung: Schneefall auf dem Beamer.":"";
- $("snowToggle").textContent="❄️ Schnee einschalten";
-}
-$("create").onclick=()=>enterRoom(makeCode(),true);
-$("join").onclick=async()=>{const c=$("joinCode").value.trim().toUpperCase();if(c.length<4){toast("Bitte einen gültigen Raumcode eingeben.");return;}await enterRoom(c,false);};
-$("guestName").onchange=()=>{if(db&&roomId)set(ref(db,"rooms/"+roomId+"/guests/"+uid+"/name"),$("guestName").value.trim().slice(0,18)||"Gast");};
-$("colors").onclick=e=>{const b=e.target.closest("button[data-color]");if(!b)return;color=b.dataset.color;document.querySelectorAll(".swatch").forEach(x=>x.classList.toggle("selected",x===b));};
-$("launch").onclick=async()=>{if(!db||!roomId)return;const name=$("guestName").value.trim().slice(0,18)||"Gast";await set(ref(db,"rooms/"+roomId+"/guests/"+uid+"/name"),name);await push(ref(db,"rooms/"+roomId+"/events"),{name,color,createdAt:serverTimestamp(),seed:Math.random()});};
-$("copyLink").onclick=async()=>{const url=new URL(location.href);url.searchParams.set("room",roomId);await navigator.clipboard.writeText(url.href);toast("Einladungslink kopiert!");};
-$("showStage").onclick=()=>{$("stage").classList.add("show");resize();};
-$("stageClose").onclick=()=>$("stage").classList.remove("show");
-const params=new URLSearchParams(location.search);
-if(params.has("room")){
-  const inviteCode=params.get("room").toUpperCase();
-  $("joinCode").value=inviteCode;
-  // Invite links automatically attempt to join the shared room.
-  setTimeout(()=>{ if(!$("room").classList.contains("hidden")) return; $("join").click(); }, 250);
-}
+    let duckSoundEnabled = false;
 
-// Canvas fireworks: starfield, rising rockets, fading smoke and synchronized snow.
-const canvas=$("fx"),ctx=canvas.getContext("2d");
-let W=0,H=0,stars=[],rockets=[],particles=[],smoke=[],snowflakes=[],labels=[];
-let snowEnabled=false,audioCtx=null,audioReady=false;
-const dpr=()=>Math.min(devicePixelRatio||1,2);
-function newSnowflake(initial=false){return{x:Math.random()*W,y:initial?Math.random()*H:-10*dpr(),r:(1+Math.random()*2.5)*dpr(),vy:(.45+Math.random()*1.6)*dpr(),vx:(Math.random()-.5)*.45,phase:Math.random()*6.28,alpha:.35+Math.random()*.6};}
-function resize(){W=canvas.width=Math.floor(innerWidth*dpr());H=canvas.height=Math.floor(innerHeight*dpr());canvas.style.width=innerWidth+"px";canvas.style.height=innerHeight+"px";
-stars=Array.from({length:Math.max(100,Math.floor(innerWidth/5))},()=>({x:Math.random()*W,y:Math.random()*H,r:(.35+Math.random()*1.25)*dpr(),alpha:.25+Math.random()*.7,phase:Math.random()*6.28,speed:.008+Math.random()*.025}));
-snowflakes=Array.from({length:150},()=>newSnowflake(true));}
-addEventListener("resize",resize);resize();
-function enableAudio(){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC();}if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();audioReady=!!audioCtx;$("soundEnable").textContent=audioReady?"🔊 Ton aktiviert":"Ton nicht verfügbar";toast(audioReady?"Sound ist aktiviert.":"Audio wird nicht unterstützt.");}
-$("soundEnable").onclick=enableAudio;
-function tone(freq,endFreq,duration,type,gain,delay=0){if(!audioReady||!audioCtx)return;const t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,endFreq),t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+duration+.03);}
-function noise(duration,gain,cutoff){if(!audioReady||!audioCtx)return;const n=Math.floor(audioCtx.sampleRate*duration),b=audioCtx.createBuffer(1,n,audioCtx.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();s.buffer=b;f.type="lowpass";f.frequency.value=cutoff;g.gain.setValueAtTime(gain,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+duration);s.connect(f);f.connect(g);g.connect(audioCtx.destination);s.start();}
-function launchSound(){}
-function boomSound(){tone(105,34,.65,"sine",.24);noise(.8,.22,950);tone(620,180,.18,"triangle",.055,.035);}
-function launchRocket(e){const x=(.12+Math.random()*.76)*W,targetY=(.12+Math.random()*.42)*H;rockets.push({x,y:H+8*dpr(),vx:(Math.random()-.5)*.9*dpr(),vy:-(7.2+Math.random()*2.8)*dpr(),targetY,color:e.color||"#fff",name:e.name||"Gast",trail:[],age:0});launchSound();}
-function explode(r){for(let i=0;i<105;i++){const a=Math.random()*Math.PI*2,sp=(.8+Math.random()*5.1)*dpr();particles.push({x:r.x,y:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:65+Math.random()*50,max:115,color:r.color,size:(.8+Math.random()*2.2)*dpr(),twinkle:Math.random()>.7});}
-// for(let i=0;i<18;i++)smoke.push({x:r.x+(Math.random()-.5)*25,y:r.y+(Math.random()-.5)*25,vx:(Math.random()-.5)*.55,vy:-.25-Math.random()*.65,life:100+Math.random()*60,max:160,size:(5+Math.random()*11)*dpr()});
-boomSound();if(r.name)labels.push({x:r.x,y:r.y-18*dpr(),color:r.color,text:r.name,life:115,max:115});}
-function setSnow(on){snowEnabled=on;if($("snowToggle"))$("snowToggle").textContent=on?"❄️ Schnee ausschalten":"❄️ Schnee einschalten";}
-$("snowToggle").onclick=async()=>{if(!isHost||!db||!roomId)return;await set(ref(db,"rooms/"+roomId+"/effects/snow"),!snowEnabled);};
-function draw(){requestAnimationFrame(draw);ctx.fillStyle="rgba(3,5,19,.24)";ctx.fillRect(0,0,W,H);
-for(const s of stars){s.phase+=s.speed;ctx.globalAlpha=s.alpha*(.72+.28*Math.sin(s.phase));ctx.fillStyle="#eaf3ff";ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
-for(let i=smoke.length-1;i>=0;i--){const p=smoke[i];p.x+=p.vx*dpr();p.y+=p.vy*dpr();p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max)*.13;ctx.fillStyle="#aab4ca";ctx.beginPath();ctx.arc(p.x,p.y,p.size*(1+(1-p.life/p.max)*1.3),0,Math.PI*2);ctx.fill();if(p.life<=0)smoke.splice(i,1);}ctx.globalAlpha=1;
-for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.age++;r.trail.push({x:r.x,y:r.y});if(r.trail.length>15)r.trail.shift();for(let j=0;j<r.trail.length;j++){const t=r.trail[j],a=(j+1)/r.trail.length;ctx.globalAlpha=a*.55;ctx.fillStyle=r.color;ctx.beginPath();ctx.arc(t.x,t.y,(1.1+a*1.6)*dpr(),0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;r.x+=r.vx;r.y+=r.vy;r.vy+=.035*dpr();ctx.shadowBlur=22*dpr();ctx.shadowColor=r.color;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(r.x,r.y,3*dpr(),0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;if(r.y<=r.targetY||r.vy>=-1||r.age>150){explode(r);rockets.splice(i,1);}}
-for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.045*dpr();p.vx*=.986;p.vy*=.986;p.life--;const fade=Math.max(0,p.life/p.max);ctx.globalAlpha=fade;ctx.fillStyle=p.color;ctx.shadowBlur=(p.twinkle?10:4)*dpr();ctx.shadowColor=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size*(.45+.55*fade),0,Math.PI*2);ctx.fill();if(p.life<=0)particles.splice(i,1);}ctx.globalAlpha=1;ctx.shadowBlur=0;
-for(let i=labels.length-1;i>=0;i--){const l=labels[i];l.life--;ctx.globalAlpha=Math.max(0,l.life/l.max);ctx.font=`600 ${14*dpr()}px system-ui`;ctx.textAlign="center";ctx.fillStyle="#fff";ctx.shadowBlur=8*dpr();ctx.shadowColor=l.color;ctx.fillText(l.text,l.x,l.y-(1-l.life/l.max)*18*dpr());if(l.life<=0)labels.splice(i,1);}ctx.globalAlpha=1;ctx.shadowBlur=0;
-if(snowEnabled){ctx.fillStyle="#fff";for(const f of snowflakes){f.phase+=.018;f.x+=f.vx+Math.sin(f.phase)*.35*dpr();f.y+=f.vy;ctx.globalAlpha=f.alpha;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();if(f.y>H+8||f.x<-10||f.x>W+10)Object.assign(f,newSnowflake());}ctx.globalAlpha=1;}}
-draw();
+    document.getElementById("duckToggle")
+        .addEventListener("click", () => {
+
+            duckSoundEnabled = !duckSoundEnabled;
+
+            document.getElementById("duckToggle").textContent =
+                duckSoundEnabled
+                    ? "🦆 : AN"
+                    : "🦆 : AUS";
+        });
+
+    function tone(freq, endFreq, duration, type, gain, delay = 0) { if (!audioReady || !audioCtx)
+        return; const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = type; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + duration); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + .025); g.gain.exponentialRampToValueAtTime(.0001, t + duration); o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + duration + .03); }
+    function noise(duration, gain, cutoff) { if (!audioReady || !audioCtx)
+        return; const n = Math.floor(audioCtx.sampleRate * duration), b = audioCtx.createBuffer(1, n, audioCtx.sampleRate), a = b.getChannelData(0); for (let i = 0; i < n; i++)
+        a[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain(); s.buffer = b; f.type = "lowpass"; f.frequency.value = cutoff; g.gain.setValueAtTime(gain, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(.0001, audioCtx.currentTime + duration); s.connect(f); f.connect(g); g.connect(audioCtx.destination); s.start(); }
+    function launchSound() {
+        const audioLaunch = new Audio("audio/start.mp3");
+        audioLaunch.volume = 1;
+        audioLaunch.play();
+    }
+    function boomSound() {
+        if (duckSoundEnabled) {
+            const audioBoom = new Audio("audio/duck.mp3");
+            audioBoom.volume = 1;
+            audioBoom.play();
+        } else {
+            const audioBoom = new Audio("audio/boom.mp3");
+            audioBoom.volume = 1;
+            audioBoom.play();
+        }
+        // const audioBoom = new Audio("audio/boom.mp3");
+        // audioBoom.volume = 1;
+        // audioBoom.play();
+        // tone(105, 34, .65, "sine", .24);
+        // noise(.8, .22, 950);
+        // tone(620, 180, .18, "triangle", .055, .035);
+    }
+    function launchRocket(e) {
+        const x = (.12 + Math.random() * .76) * W;
+        const targetY = (.12 + Math.random() * .42) * H;
+
+        rockets.push({
+            x,
+            y: H + 8 * dpr(),
+            vx: (Math.random() - .5) * .9 * dpr(),
+            vy: -(7.2 + Math.random() * 2.8) * dpr(),
+            targetY,
+            color: e.color || "#fff",
+            name: e.name || "Gast",
+            trail: [],
+            age: 0
+        });
+
+        launchSound();
+    }
+    function explode(r) {
+        for (let i = 0; i < 105; i++) {
+            const a = Math.random() * Math.PI * 2, sp = (.8 + Math.random() * 5.1) * dpr();
+            particles.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 65 + Math.random() * 50, max: 115, color: r.color, size: (.8 + Math.random() * 2.2) * dpr(), twinkle: Math.random() > .7 });
+        }
+        // for(let i=0;i<18;i++)smoke.push({x:r.x+(Math.random()-.5)*25,y:r.y+(Math.random()-.5)*25,vx:(Math.random()-.5)*.55,vy:-.25-Math.random()*.65,life:100+Math.random()*60,max:160,size:(5+Math.random()*11)*dpr()});
+        boomSound();
+        if (r.name)
+            labels.push({ x: r.x, y: r.y - 18 * dpr(), color: r.color, text: r.name, life: 115, max: 115 });
+    }
+    function setSnow(on) {
+        snowEnabled = on;
+        if ($("snowToggle")) $("snowToggle").textContent = on ? "❄️ Schnee ausschalten" : "❄️ Schnee einschalten";
+    }
+    $("snowToggle").onclick = async () => { if (!isHost || !db || !roomId)
+        return; await set(ref(db, "rooms/" + roomId + "/effects/snow"), !snowEnabled); };
+    function draw() {
+        requestAnimationFrame(draw);
+        ctx.fillStyle = "rgba(3,5,19,.24)";
+        ctx.fillRect(0, 0, W, H);
+        for (const s of stars) {
+            s.phase += s.speed;
+            ctx.globalAlpha = s.alpha * (.72 + .28 * Math.sin(s.phase));
+            ctx.fillStyle = "#eaf3ff";
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        for (let i = smoke.length - 1; i >= 0; i--) {
+            const p = smoke[i];
+            p.x += p.vx * dpr();
+            p.y += p.vy * dpr();
+            p.life--;
+            ctx.globalAlpha = Math.max(0, p.life / p.max) * .13;
+            ctx.fillStyle = "#aab4ca";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * (1 + (1 - p.life / p.max) * 1.3), 0, Math.PI * 2);
+            ctx.fill();
+            if (p.life <= 0)
+                smoke.splice(i, 1);
+        }
+        ctx.globalAlpha = 1;
+        for (let i = rockets.length - 1; i >= 0; i--) {
+            const r = rockets[i];
+            r.age++;
+            r.trail.push({ x: r.x, y: r.y });
+            if (r.trail.length > 15)
+                r.trail.shift();
+            for (let j = 0; j < r.trail.length; j++) {
+                const t = r.trail[j], a = (j + 1) / r.trail.length;
+                ctx.globalAlpha = a * .55;
+                ctx.fillStyle = r.color;
+                ctx.beginPath();
+                ctx.arc(t.x, t.y, (1.1 + a * 1.6) * dpr(), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            r.x += r.vx;
+            r.y += r.vy;
+            r.vy += .035 * dpr();
+            ctx.shadowBlur = 22 * dpr();
+            ctx.shadowColor = r.color;
+            ctx.fillStyle = "#fff";
+            ctx.beginPath();
+            ctx.arc(r.x, r.y, 3 * dpr(), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            if (r.y <= r.targetY || r.vy >= -1 || r.age > 150) {
+                explode(r);
+                rockets.splice(i, 1);
+            }
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += .045 * dpr();
+            p.vx *= .986;
+            p.vy *= .986;
+            p.life--;
+            const fade = Math.max(0, p.life / p.max);
+            ctx.globalAlpha = fade;
+            ctx.fillStyle = p.color;
+            ctx.shadowBlur = (p.twinkle ? 10 : 4) * dpr();
+            ctx.shadowColor = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * (.45 + .55 * fade), 0, Math.PI * 2);
+            ctx.fill();
+            if (p.life <= 0)
+                particles.splice(i, 1);
+        }
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+        for (let i = labels.length - 1; i >= 0; i--) {
+            const l = labels[i];
+            l.life--;
+            ctx.globalAlpha = Math.max(0, l.life / l.max);
+            ctx.font = `600 ${14 * dpr()}px system-ui`;
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#fff";
+            ctx.shadowBlur = 8 * dpr();
+            ctx.shadowColor = l.color;
+            ctx.fillText(l.text, l.x, l.y - (1 - l.life / l.max) * 18 * dpr());
+            if (l.life <= 0)
+                labels.splice(i, 1);
+        }
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+        if (snowEnabled) {
+            ctx.fillStyle = "#fff";
+            for (const f of snowflakes) {
+                f.phase += .018;
+                f.x += f.vx + Math.sin(f.phase) * .35 * dpr();
+                f.y += f.vy;
+                ctx.globalAlpha = f.alpha;
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                ctx.fill();
+                if (f.y > H + 8 || f.x < -10 || f.x > W + 10)
+                    Object.assign(f, newSnowflake());
+            }
+            ctx.globalAlpha = 1;
+        }
+    }
+    draw();
 </script>
-</body></html>
+</body>
+</html>
